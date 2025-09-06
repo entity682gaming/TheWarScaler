@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>3.0 Warhammer Height Converter</title>
+  <link href="https://fonts.googleapis.com/css2?family=UnifrakturCook:wght@700&display=swap" rel="stylesheet">
+  <style>
+    body {
+      background-color: #1b1b1b;
+      color: #e0e0e0;
+      font-family: 'UnifrakturCook', cursive;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      height: 100vh;
+      margin: 0;
+    }
+    h1 {
+      font-size: 3rem;
+      margin-bottom: 30px;
+      color: #ff4444;
+      text-shadow: 2px 2px 8px black;
+    }
+    label, input, select, p, button {
+      font-size: 1.5rem;
+    }
+    input, select, button {
+      padding: 10px;
+      font-family: inherit;
+      background-color: #333;
+      color: #fff;
+      border: 2px solid #555;
+      border-radius: 5px;
+      width: 220px;
+      margin-top: 10px;
+      margin-bottom: 10px;
+    }
+    .result {
+      margin-top: 20px;
+      color: #77ff77;
+    }
+  </style>
+</head>
+<body>
+  <h1>3.0 Warhammer Height Converter</h1>
+
+  <label for="mode">Select Input Mode:</label><br>
+  <select id="mode" onchange="updateLabelAndClear()">
+    <option value="meters">Meters</option>
+    <option value="feet">Feet</option>
+  </select><br>
+
+  <label for="inputHeight" id="inputLabel">Enter height in meters:</label><br>
+  <input type="number" id="inputHeight" step="0.001" placeholder="e.g. 6.096" oninput="convertHeight()">
+  <p class="result" id="result"></p>
+
+  <button id="copyButton" style="display:none;" onclick="copyToClipboard()">Copy Result</button>
+
+  <script>
+    function updateLabelAndClear() {
+      const mode = document.getElementById('mode').value;
+      const label = document.getElementById('inputLabel');
+      const input = document.getElementById('inputHeight');
+      const result = document.getElementById('result');
+      const copyButton = document.getElementById('copyButton');
+
+      if (mode === 'meters') {
+        label.textContent = 'Enter height in meters:';
+        input.placeholder = 'e.g. 6.096';
+      } else {
+        label.textContent = 'Enter height in feet:';
+        input.placeholder = 'e.g. 20';
+      }
+
+      input.value = '';
+      result.textContent = '';
+      copyButton.style.display = 'none'; // Hide copy button when result is empty
+    }
+
+    function convertHeight() {
+      const mode = document.getElementById('mode').value;
+      const factor = 0.01228;
+      const input = parseFloat(document.getElementById('inputHeight').value);
+      const resultEl = document.getElementById('result');
+      const copyButton = document.getElementById('copyButton');
+
+      if (isNaN(input)) {
+        resultEl.textContent = '';
+        copyButton.style.display = 'none'; // Hide copy button if there's no valid result
+        return;
+      }
+
+      let meters = input;
+
+      if (mode === 'feet') {
+        meters = input * 0.3048; // Convert feet to meters
+      }
+
+      const converted = (factor * meters).toFixed(4);
+      resultEl.textContent = `Converted value: ${converted}`;
+
+      // Show the copy button when result is available
+      copyButton.style.display = 'inline-block';
+    }
+
+    function copyToClipboard() {
+      const resultText = document.getElementById('result').textContent;
+
+      if (resultText) {
+        const textToCopy = resultText.replace('Converted value: ', '');
+        navigator.clipboard.writeText(textToCopy)
+          .then(() => {
+            alert('Result copied to clipboard!');
+          })
+          .catch(err => {
+            alert('Failed to copy: ' + err);
+          });
+      }
+    }
+  </script>
+</body>
+</html>
